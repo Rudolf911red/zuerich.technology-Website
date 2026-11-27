@@ -10,7 +10,11 @@ const linkify = (t: string) => t
 ---
 {(legacy.length > 0 || giscusReady) && (
   <section class="comments" aria-labelledby="comments-title">
-    <h2 id="comments-title">Comments</h2>
+    <div class="comments-head">
+      <h2 id="comments-title">Comments{legacy.length > 0 && <span class="muted"> {legacy.length}</span>}</h2>
+      {giscusReady && <button type="button" class="write" id="write-comment" aria-expanded="false" aria-controls="giscus-box">Write a comment</button>}
+    </div>
+    {legacy.length === 0 && giscusReady && <p class="empty muted" id="no-comments">No comments yet — questions and ideas are welcome.</p>}
     {legacy.length > 0 && (
       <ol class="legacy">
         {legacy.map((c) => (
@@ -22,7 +26,8 @@ const linkify = (t: string) => t
       </ol>
     )}
     {giscusReady && (
-      <script src="https://giscus.app/client.js"
+      <div id="giscus-box" class="giscus-box" data-open="false">
+      <script is:inline src="https://giscus.app/client.js"
         data-repo={GISCUS.repo}
         data-repo-id={GISCUS.repoId}
         data-category={GISCUS.category}
@@ -33,16 +38,47 @@ const linkify = (t: string) => t
         data-input-position="top"
         data-theme="dark"
         data-lang="en"
-        data-loading="lazy"
         crossorigin="anonymous"
         async></script>
+      </div>
     )}
   </section>
 )}
 
+<script>
+  // Keep the big giscus widget folded away until someone wants to write,
+  // but open it automatically once giscus reports existing comments.
+  const box = document.getElementById('giscus-box');
+  const btn = document.getElementById('write-comment');
+  const empty = document.getElementById('no-comments');
+  const open = () => {
+    if (!box || box.dataset.open === 'true') return;
+    box.dataset.open = 'true';
+    btn?.setAttribute('aria-expanded', 'true');
+    if (btn) btn.hidden = true;
+  };
+  btn?.addEventListener('click', open);
+  window.addEventListener('message', (e) => {
+    if (e.origin !== 'https://giscus.app') return;
+    const d = (e.data as { giscus?: { discussion?: { totalCommentCount?: number; totalReplyCount?: number } } })?.giscus?.discussion;
+    if (d && (d.totalCommentCount || 0) + (d.totalReplyCount || 0) > 0) {
+      if (empty) empty.hidden = true;
+      open();
+    }
+  });
+</script>
+
 <style>
-  .comments { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--border); }
-  .comments h2 { margin: 0 0 24px; font-size: 26px; letter-spacing: -0.01em; }
+  .comments { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--border); }
+  .comments-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .comments h2 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  .comments h2 .muted { font-weight: 400; }
+  .empty { margin: 0; font-size: 15px; }
+  .write { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: 500 14px var(--mono); cursor: pointer; }
+  .write:hover { border-color: var(--accent); color: var(--accent); }
+  /* Rendered off-screen (not display:none) so giscus can load and report its comment count. */
+  .giscus-box[data-open='false'] { position: absolute; left: -9999px; width: 760px; height: 0; overflow: hidden; }
+  .giscus-box[data-open='true'] { margin-top: 20px; }
   .legacy { list-style: none; margin: 0 0 32px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
   .legacy li { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
   .legacy p { margin: 0; overflow-wrap: anywhere; }
