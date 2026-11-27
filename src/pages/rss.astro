@@ -25,7 +25,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 
     <div class="readers">
       <span class="muted">Or open it directly in</span>
-      <a class="btn" href={`https://feedly.com/i/subscription/feed/${enc}`} rel="noopener">Feedly</a>
+      <a class="btn" href={`https://feedly.com/i/subscription/${encodeURIComponent('feed/' + feedUrl)}`} rel="noopener">Feedly</a>
       <a class="btn" href={`https://www.inoreader.com/?add_feed=${enc}`} rel="noopener">Inoreader</a>
       <a class="btn" href={`https://newsblur.com/?url=${enc}`} rel="noopener">NewsBlur</a>
     </div>
