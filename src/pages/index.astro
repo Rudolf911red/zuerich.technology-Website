@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getProjects } from '../lib/projects';
 import { CATEGORIES, AUTHOR, SINCE, url } from '../consts';
+import headerImg from '../assets/site/header-dumbcraft.jpg';
 
 const projects = await getProjects();
 const [latest] = projects;
@@ -11,10 +12,14 @@ const used = CATEGORIES.filter((c) => projects.some((p) => p.data.category === c
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }).toUpperCase();
 ---
 <Base nav="projects">
-  <section class="wrap hero">
-    <p class="eyebrow">DIY electronics · retro tech · art — since {SINCE}</p>
-    <h1>Things I build with solder, code and a bit of nostalgia.</h1>
-    <p class="lead">Hi, I'm {AUTHOR} from Zurich. This is my workshop log — from nixie clocks and Bitcoin satellites to a brand-new Vectrex game.</p>
+  <section class="hero">
+    <Image src={headerImg} alt="" widths={[800, 1400, 1632]} sizes="100vw" loading="eager" fetchpriority="high" class="hero-img" />
+    <div class="hero-shade"></div>
+    <div class="wrap hero-text">
+      <p class="eyebrow">DIY electronics · retro tech · art — since {SINCE}</p>
+      <h1>Things I build with solder, code and a bit of nostalgia.</h1>
+      <p class="lead">Hi, I'm {AUTHOR} from Zurich. This is my workshop log — from nixie clocks and Bitcoin satellites to a brand-new Vectrex game.</p>
+    </div>
   </section>
 
   {latest && (
@@ -73,9 +78,16 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: '
 </script>
 
 <style>
-  .hero { padding-top: 88px; padding-bottom: 56px; }
-  .hero h1 { margin: 20px 0 0; font-size: clamp(38px, 7vw, 84px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; max-width: 960px; }
-  .lead { margin: 28px 0 0; font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 640px; }
+  /* Hero with the old WordPress header photo ("dumbcraft") behind the title */
+  .hero { position: relative; min-height: min(68vh, 630px); display: flex; align-items: flex-end; overflow: hidden; margin-bottom: 56px; }
+  .hero :global(.hero-img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
+  .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(14 15 17 / .94) 0%, rgb(14 15 17 / .75) 40%, rgb(14 15 17 / .15) 100%), linear-gradient(0deg, var(--bg) 0%, transparent 35%); }
+  .hero-text { position: relative; width: 100%; padding-top: 96px; padding-bottom: 64px; }
+  .hero h1 { margin: 20px 0 0; font-size: clamp(38px, 7vw, 84px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; max-width: 820px; }
+  .lead { margin: 28px 0 0; font-size: 20px; line-height: 1.55; color: #C4C8CD; max-width: 640px; }
+  @media (max-width: 700px) {
+    .hero-shade { background: linear-gradient(0deg, var(--bg) 0%, rgb(14 15 17 / .86) 45%, rgb(14 15 17 / .55) 100%); }
+  }
 
   .featured { display: flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; color: var(--text); }
   .featured:hover { color: var(--text); border-color: var(--border-strong); }
