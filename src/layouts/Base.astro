@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { SITE_TITLE, SITE_DESCRIPTION, AUTHOR, LINKS, url } from '../consts';
 
-interface Props { title?: string; description?: string; image?: string; nav?: 'projects' | 'about'; }
+interface Props { title?: string; description?: string; image?: string; nav?: 'projects' | 'about' | 'rss'; }
 const { title, description = SITE_DESCRIPTION, image, nav } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} – DIY electronics by ${AUTHOR}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -34,7 +34,7 @@ const year = new Date().getFullYear();
       <div class="nav-links">
         <a href={url('/#projects')} aria-current={nav === 'projects' ? 'page' : undefined}>Projects</a>
         <a href={url('/about/')} aria-current={nav === 'about' ? 'page' : undefined}>About</a>
-        <a href={url('/rss.xml')}>RSS</a>
+        <a href={url('/rss/')} aria-current={nav === 'rss' ? 'page' : undefined}>RSS</a>
       </div>
     </nav>
   </header>
@@ -47,7 +47,7 @@ const year = new Date().getFullYear();
       <span class="links">
         {LINKS.youtube && <a href={LINKS.youtube}>YouTube</a>}
         {LINKS.github && <a href={LINKS.github}>GitHub</a>}
-        <a href={url('/rss.xml')}>RSS</a>
+        <a href={url('/rss/')}>RSS</a>
       </span>
     </div>
   </footer>

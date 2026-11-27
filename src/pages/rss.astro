@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import { getProjects } from '../lib/projects';
+import { url } from '../consts';
+
+const projects = (await getProjects()).slice(0, 5);
+const feedUrl = new URL(url('/rss.xml'), Astro.site).href;
+const enc = encodeURIComponent(feedUrl);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<Base nav="rss" title="Follow via RSS" description="Get new projects from zuerich.technology automatically in your feed reader.">
+  <section class="wrap rss">
+    <p class="eyebrow">RSS feed</p>
+    <h1>Never miss a new project.</h1>
+    <p class="lead">Add this address to your feed reader app and every new project shows up there automatically — no account, no newsletter, no tracking.</p>
+
+    <div class="feed">
+      <label for="feed-url" class="mono">Feed address</label>
+      <div class="feed-row">
+        <input id="feed-url" type="text" readonly value={feedUrl}>
+        <button type="button" id="copy" class="btn primary">Copy</button>
+      </div>
+      <p class="mono muted status" id="status" aria-live="polite"></p>
+    </div>
+
+    <div class="readers">
+      <span class="muted">Or open it directly in</span>
+      <a class="btn" href={`https://feedly.com/i/subscription/feed/${enc}`} rel="noopener">Feedly</a>
+      <a class="btn" href={`https://www.inoreader.com/?add_feed=${enc}`} rel="noopener">Inoreader</a>
+      <a class="btn" href={`https://newsblur.com/?url=${enc}`} rel="noopener">NewsBlur</a>
+    </div>
+
+    <details class="what">
+      <summary>What is RSS?</summary>
+      <p>RSS is an old, open way to follow websites. A feed reader app (e.g. Feedly, Inoreader, NetNewsWire on Apple devices or Feeder on Android) checks the sites you follow and shows you everything new in one list. The feed address above is meant for those apps — opened in a normal browser tab it only shows raw code.</p>
+    </details>
+
+    <h2>Latest in the feed</h2>
+    <ol class="latest">
+      {projects.map((p) => (
+        <li>
+          <a href={url(`/projects/${p.id}/`)}>{p.data.title}</a>
+          <span class="mono muted">{p.data.category} · {fmt(p.data.date)}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<script>
+  const input = document.getElementById('feed-url') as HTMLInputElement;
+  const status = document.getElementById('status')!;
+  document.getElementById('copy')!.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(input.value);
+      status.textContent = 'Copied – now paste it into your feed reader.';
+    } catch {
+      input.select();
+      status.textContent = 'Press Ctrl+C / Cmd+C to copy.';
+    }
+  });
+  input.addEventListener('focus', () => input.select());
+</script>
+
+<style>
+  .rss { max-width: 820px; padding-top: 88px; }
+  .rss h1 { margin: 16px 0 0; font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; }
+  .lead { margin: 24px 0 40px; font-size: 20px; line-height: 1.55; color: var(--muted); }
+  .feed { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .feed label { display: block; font-size: 13px; color: var(--accent); margin-bottom: 10px; letter-spacing: .06em; text-transform: uppercase; }
+  .feed-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .feed-row input { flex: 1 1 280px; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font: 15px var(--mono); }
+  .status { margin: 10px 0 0; font-size: 14px; min-height: 1.4em; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: 500 15px var(--mono); cursor: pointer; }
+  .btn:hover { border-color: var(--accent); color: var(--text); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--bg); }
+  .readers { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 24px 0 0; }
+  .readers .muted { margin-right: 4px; }
+  .what { margin: 40px 0 0; border-top: 1px solid var(--border); padding-top: 20px; }
+  .what summary { cursor: pointer; font-weight: 500; font-size: 18px; }
+  .what p { color: var(--muted); line-height: 1.65; margin: 12px 0 0; }
+  .rss h2 { margin: 56px 0 16px; font-size: 26px; letter-spacing: -0.01em; }
+  .latest { list-style: none; margin: 0; padding: 0; }
+  .latest li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .latest a { color: var(--text); font-weight: 500; }
+  .latest a:hover { color: var(--accent); }
+  .latest .mono { font-size: 13px; }
+</style>
