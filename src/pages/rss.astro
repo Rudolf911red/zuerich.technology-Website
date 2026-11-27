@@ -4,7 +4,7 @@ import { getProjects } from '../lib/projects';
 import { url } from '../consts';
 
 const projects = (await getProjects()).slice(0, 5);
-const feedUrl = new URL(url('/rss.xml'), Astro.site).href;
+const feedUrl = new URL(url('/feed.xml'), Astro.site).href;
 const enc = encodeURIComponent(feedUrl);
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 ---
