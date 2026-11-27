@@ -1,0 +1,51 @@
+---
+import { GISCUS } from '../consts';
+
+interface Props { legacy: { author: string; date: string; text: string }[]; }
+const { legacy } = Astro.props;
+const giscusReady = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
+const linkify = (t: string) => t
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" rel="nofollow noopener">$1</a>');
+---
+{(legacy.length > 0 || giscusReady) && (
+  <section class="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">Comments</h2>
+    {legacy.length > 0 && (
+      <ol class="legacy">
+        {legacy.map((c) => (
+          <li>
+            <p class="who mono"><strong>{c.author === 'ruedi68' ? 'Ruedi (author)' : c.author}</strong> · {c.date}</p>
+            <p set:html={linkify(c.text)} />
+          </li>
+        ))}
+      </ol>
+    )}
+    {giscusReady && (
+      <script src="https://giscus.app/client.js"
+        data-repo={GISCUS.repo}
+        data-repo-id={GISCUS.repoId}
+        data-category={GISCUS.category}
+        data-category-id={GISCUS.categoryId}
+        data-mapping="pathname"
+        data-strict="1"
+        data-reactions-enabled="1"
+        data-input-position="top"
+        data-theme="dark"
+        data-lang="en"
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async></script>
+    )}
+  </section>
+)}
+
+<style>
+  .comments { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--border); }
+  .comments h2 { margin: 0 0 24px; font-size: 26px; letter-spacing: -0.01em; }
+  .legacy { list-style: none; margin: 0 0 32px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .legacy li { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+  .legacy p { margin: 0; overflow-wrap: anywhere; }
+  .who { font-size: 13px; color: var(--muted); margin-bottom: 6px !important; }
+  .who strong { color: var(--text); font-weight: 500; }
+</style>

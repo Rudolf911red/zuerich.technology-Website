@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { getProjects } from '../lib/projects';
+import { AUTHOR, SINCE, url } from '../consts';
+
+const projects = await getProjects();
+---
+<Base title="About" nav="about">
+  <section class="wrap about">
+    <p class="eyebrow">About</p>
+    <h1>Hi, I'm {AUTHOR}.</h1>
+    <div class="prose">
+      <p>I live in Zurich and have been building things since long before this site existed. Since {SINCE} I document my DIY projects here: microcontrollers, nixie tubes and vintage displays, solar-powered Bitcoin gadgets, retro gaming hardware and electronics that double as art.</p>
+      <p>Most projects start with a "what if…?" and end with a video. Feel free to leave a comment below a project if you have questions or want to build something similar.</p>
+      <p><a href={url('/#projects')}>Browse all {projects.length} projects →</a></p>
+      <p class="muted small">All content is published without any warranty.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about { max-width: 820px; padding-top: 88px; }
+  .about h1 { margin: 16px 0 32px; font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; }
+  .small { font-size: 15px; }
+</style>

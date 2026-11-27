@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../consts';
+
+interface Props { project: CollectionEntry<'projects'>; eager?: boolean; }
+const { project, eager = false } = Astro.props;
+const { title, date, category, summary, cover } = project.data;
+---
+<a class="card" href={url(`/projects/${project.id}/`)} data-cat={category}>
+  <div class="card-media">
+    {cover
+      ? <Image src={cover} alt="" widths={[400, 800]} sizes="(max-width: 700px) 100vw, 400px" loading={eager ? 'eager' : 'lazy'} />
+      : <div class="card-placeholder" aria-hidden="true">//</div>}
+  </div>
+  <div class="card-body">
+    <div class="card-meta"><span class="cat">{category}</span><time datetime={date.toISOString()}>{date.getFullYear()}</time></div>
+    <h3>{title}</h3>
+    {summary && <p>{summary}</p>}
+  </div>
+</a>

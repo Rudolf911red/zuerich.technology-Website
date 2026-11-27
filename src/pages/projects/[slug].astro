@@ -1,0 +1,116 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Comments from '../../components/Comments.astro';
+import { getProjects } from '../../lib/projects';
+import { url } from '../../consts';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, newer: projects[i - 1], older: projects[i + 1] },
+  }));
+}
+
+const { project, newer, older } = Astro.props;
+const { Content } = await render(project);
+const { title, date, category, summary, cover, comments } = project.data;
+const ogImage = cover ? (await getImage({ src: cover, width: 1200 })).src : undefined;
+const dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={title} description={summary || undefined} image={ogImage}>
+  <article class="wrap article">
+    <header class="article-head">
+      <a class="back mono" href={url('/#projects')}>← All projects</a>
+      <p class="meta mono"><a href={url(`/#${encodeURIComponent(category)}`)}>{category}</a><span aria-hidden="true">·</span><time datetime={date.toISOString()}>{dateLabel}</time></p>
+      <h1>{title}</h1>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+
+    <Comments legacy={comments} />
+  </article>
+
+  {(newer || older) && (
+    <nav class="wrap more" aria-label="More projects">
+      <h2>More projects</h2>
+      <div class="more-grid">
+        {older && <ProjectCard project={older} />}
+        {newer && <ProjectCard project={newer} />}
+      </div>
+    </nav>
+  )}
+
+  <dialog class="lightbox" id="lightbox" aria-label="Image">
+    <form method="dialog"><button class="visually-hidden">Close</button></form>
+    <img alt="" />
+  </dialog>
+</Base>
+
+<script>
+  // A YouTube link alone on its own line becomes a click-to-play video
+  // (nothing is loaded from YouTube itself before you click).
+  const ytId = (href: string) => {
+    try {
+      const u = new URL(href);
+      if (u.hostname.endsWith('youtu.be')) return u.pathname.slice(1);
+      if (u.hostname.endsWith('youtube.com')) return u.searchParams.get('v');
+    } catch {}
+    return null;
+  };
+  for (const p of document.querySelectorAll<HTMLParagraphElement>('.prose p')) {
+    const a = p.firstElementChild as HTMLAnchorElement | null;
+    if (p.childElementCount !== 1 || !a || a.tagName !== 'A' || p.textContent!.trim() !== a.textContent!.trim()) continue;
+    const id = ytId(a.href);
+    if (!id || a.textContent!.trim() !== a.getAttribute('href')) continue;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'yt';
+    btn.dataset.yt = id;
+    btn.setAttribute('aria-label', 'Play video');
+    btn.innerHTML = `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="yt-play" aria-hidden="true"></span>`;
+    p.replaceWith(btn);
+  }
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('button.yt')) {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.yt;
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      f.title = 'YouTube video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      const wrap = document.createElement('div');
+      wrap.className = 'yt';
+      wrap.append(f);
+      btn.replaceWith(wrap);
+    }, { once: true });
+  }
+
+  // Lightbox for images in the text.
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement;
+  const big = dlg.querySelector('img')!;
+  for (const img of document.querySelectorAll<HTMLImageElement>('.prose img')) {
+    if (img.closest('.yt')) continue;
+    img.addEventListener('click', () => {
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      dlg.showModal();
+    });
+  }
+  dlg.addEventListener('click', () => dlg.close());
+</script>
+
+<style>
+  .article { max-width: 820px; padding-top: 56px; }
+  .back { display: inline-block; font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+  .back:hover { color: var(--text); }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+  .article-head h1 { margin: 0 0 40px; font-size: clamp(32px, 5.4vw, 58px); line-height: 1.05; letter-spacing: -0.025em; }
+  .more { padding-top: 96px; }
+  .more h2 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 24px; }
+  .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px; }
+</style>

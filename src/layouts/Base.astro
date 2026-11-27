@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import { SITE_TITLE, SITE_DESCRIPTION, AUTHOR, LINKS, url } from '../consts';
+
+interface Props { title?: string; description?: string; image?: string; nav?: 'projects' | 'about'; }
+const { title, description = SITE_DESCRIPTION, image, nav } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} – DIY electronics by ${AUTHOR}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = image ? new URL(image, Astro.site) : undefined;
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={url('/rss.xml')}>
+  <meta name="theme-color" content="#0E0F11">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={title ?? SITE_TITLE}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  {ogImage && <meta property="og:image" content={ogImage}>}
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="wrap" aria-label="Main">
+      <a class="logo" href={url('/')}><span class="logo-dot" aria-hidden="true"></span><span><b>//</b>zuerich.technology</span></a>
+      <div class="nav-links">
+        <a href={url('/#projects')} aria-current={nav === 'projects' ? 'page' : undefined}>Projects</a>
+        <a href={url('/about/')} aria-current={nav === 'about' ? 'page' : undefined}>About</a>
+        <a href={url('/rss.xml')}>RSS</a>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <slot />
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2012–{year} {AUTHOR} · Zurich</span>
+      <span class="links">
+        {LINKS.youtube && <a href={LINKS.youtube}>YouTube</a>}
+        {LINKS.github && <a href={LINKS.github}>GitHub</a>}
+        <a href={url('/rss.xml')}>RSS</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

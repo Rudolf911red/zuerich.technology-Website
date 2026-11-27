@@ -1,0 +1,31 @@
+export const SITE_TITLE = 'zuerich.technology';
+export const SITE_DESCRIPTION = 'DIY electronics, retro tech and art from Zurich – the workshop log of Ruedi Wirz since 2012.';
+export const AUTHOR = 'Ruedi Wirz';
+export const SINCE = 2012;
+
+export const CATEGORIES = [
+  'Retro Gaming',
+  'Displays & Clocks',
+  'Bitcoin & Crypto',
+  'Art',
+  'Microcontroller',
+  'VR & AR',
+  'Audio',
+] as const;
+
+export const LINKS = {
+  youtube: '',
+  github: '',
+};
+
+// Comments via giscus (GitHub Discussions). Fill in after the repository exists:
+// https://giscus.app gives you these values.
+export const GISCUS = {
+  repo: '',
+  repoId: '',
+  category: 'Comments',
+  categoryId: '',
+};
+
+/** Prefix a site path with the configured base path. */
+export const url = (path = '/') => import.meta.env.BASE_URL.replace(/\/$/, '') + path;

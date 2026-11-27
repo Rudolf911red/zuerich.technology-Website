@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../consts';
+---
+<Base title="Not found">
+  <section class="wrap nf">
+    <p class="eyebrow">Error 404</p>
+    <h1>This page went up in smoke.</h1>
+    <p class="muted">It may have moved when the site was rebuilt.</p>
+    <p><a href={url('/#projects')}>Go to all projects →</a></p>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-top: 120px; padding-bottom: 40px; }
+  .nf h1 { margin: 16px 0; font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; }
+</style>
