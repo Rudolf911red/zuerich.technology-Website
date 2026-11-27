@@ -5,40 +5,42 @@ Gebaut mit [Astro](https://astro.build) als statische Website, gehostet kostenlo
 
 ## Ein neues Projekt veröffentlichen
 
-1. Einen neuen Ordner unter `src/content/projects/` anlegen, z. B. `src/content/projects/mein-neues-projekt/`.
-   Der Ordnername wird die Adresse: `zuerich.technology/projects/mein-neues-projekt/`.
-2. Die Bilder in den Unterordner `images/` legen.
-3. Eine Datei `index.md` anlegen:
+### Am einfachsten: im Browser mit Pages CMS
 
-   ```markdown
-   ---
-   title: "Mein neues Projekt"
-   date: "2026-12-01"
-   category: "Microcontroller"
-   summary: "Ein bis zwei Sätze für die Projektkarte auf der Startseite."
-   cover: "./images/titelbild.jpg"
-   ---
+1. https://app.pagescms.org öffnen und mit GitHub anmelden.
+2. Das Repository `zuerich.technology-Website` wählen, dann **Projects → Add an entry**.
+3. Titel, Datum, Kategorie, Kurztext und Titelbild ausfüllen, den Text schreiben und Bilder einfügen.
+   Bilder am besten in einen neuen Ordner mit dem Namen des Projekts hochladen.
+4. **Save** klicken. Nach 1–2 Minuten ist das Projekt auf https://zuerich.technology online.
 
-   Hier steht der Text zum Projekt. **Fett**, *kursiv* und [Links](https://example.com) gehen wie gewohnt.
+Tipps für den Text:
+- Ein YouTube-Link allein auf einer Zeile wird automatisch zum Video.
+- Mehrere Bilder direkt hintereinander werden als Galerie angezeigt.
+- **Draft** anhaken, wenn das Projekt noch nicht erscheinen soll.
 
-   ![Beschreibung des Bildes](./images/foto-1.jpg)
+### Von Hand (Markdown)
 
-   Mehrere Bilder direkt untereinander (ohne Leerzeile) werden als Galerie angezeigt:
+Eine Datei `src/content/projects/mein-neues-projekt.md` anlegen; der Dateiname wird die Adresse
+`zuerich.technology/projects/mein-neues-projekt/`. Bilder kommen nach `src/assets/projects/mein-neues-projekt/`.
 
-   ![](./images/foto-2.jpg)
-   ![](./images/foto-3.jpg)
+```markdown
+---
+title: "Mein neues Projekt"
+date: "2026-12-01"
+category: "Microcontroller"
+summary: "Ein bis zwei Sätze für die Projektkarte auf der Startseite."
+cover: "../../assets/projects/mein-neues-projekt/titelbild.jpg"
+---
 
-   Ein YouTube-Link allein auf einer Zeile wird automatisch zum Video:
+Hier steht der Text. **Fett**, *kursiv* und [Links](https://example.com) gehen wie gewohnt.
 
-   https://www.youtube.com/watch?v=VIDEO-ID
-   ```
+![Beschreibung](../../assets/projects/mein-neues-projekt/foto-1.jpg)
 
-4. Änderungen auf GitHub hochladen (auf den Branch `main`). Nach ein bis zwei Minuten ist das Projekt online.
+https://www.youtube.com/watch?v=VIDEO-ID
+```
 
 **Kategorien** (genau so schreiben): `Retro Gaming`, `Displays & Clocks`, `Bitcoin & Crypto`, `Art`,
-`Microcontroller`, `VR & AR`, `Audio`. Neue Kategorien werden in `src/consts.ts` ergänzt.
-
-**Entwurf:** `draft: true` im Kopfteil, dann erscheint das Projekt noch nicht.
+`Microcontroller`, `VR & AR`, `Audio`. Neue Kategorien werden in `src/consts.ts` **und** `.pages.yml` ergänzt.
 
 ## Lokal ansehen
 
@@ -53,7 +55,9 @@ Danach http://localhost:4321 im Browser öffnen.
 
 | Pfad | Inhalt |
 |---|---|
-| `src/content/projects/` | alle Projekte, je ein Ordner mit `index.md` und Bildern |
+| `src/content/projects/` | alle Projekte, je eine Markdown-Datei |
+| `src/assets/projects/` | die Bilder, je ein Ordner pro Projekt |
+| `.pages.yml` | Einstellungen für das Browser-Formular (Pages CMS) |
 | `src/pages/` | Startseite, Projektseite, About, RSS, 404 |
 | `src/consts.ts` | Seitentitel, Kategorien, Links, Kommentar-Einstellungen |
 | `src/styles/global.css` | Farben und Design |

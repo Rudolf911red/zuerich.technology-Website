@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 import { CATEGORIES } from './consts';
 
 const projects = defineCollection({
-  loader: glob({ pattern: '*/index.md', base: './src/content/projects', generateId: ({ entry }) => entry.split('/')[0] }),
+  loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: ({ image }) => z.object({
     title: z.string(),
     date: z.coerce.date(),

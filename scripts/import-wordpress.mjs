@@ -1,6 +1,6 @@
 // One-time import of the old WordPress.com blog (diyhighend.wordpress.com) into
-// Markdown files under src/content/projects/<slug>/index.md, with all images
-// downloaded next to them. Run with: npm run import-wp
+// Markdown files src/content/projects/<slug>.md, with all images downloaded
+// to src/assets/projects/<slug>/ (the media folder Pages CMS uses). Run with: npm run import-wp
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import TurndownService from 'turndown';
@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 const SITE = 'diyhighend.wordpress.com';
 const API = `https://public-api.wordpress.com/rest/v1.1/sites/${SITE}`;
 const OUT = path.resolve('src/content/projects');
+const MEDIA = path.resolve('src/assets/projects');
 
 // Category per WordPress post ID (the old blog had everything in "Uncategorized").
 const CATEGORY = {
@@ -79,11 +80,14 @@ const comments = (await getJson(`${API}/comments?number=100&fields=ID,post,autho
   .filter((c) => c.status === 'approved');
 
 await fs.rm(OUT, { recursive: true, force: true });
+await fs.rm(MEDIA, { recursive: true, force: true });
+await fs.mkdir(OUT, { recursive: true });
 
 for (const p of posts) {
   if (SKIP.has(p.ID)) continue;
-  const dir = path.join(OUT, p.slug);
-  await fs.mkdir(path.join(dir, 'images'), { recursive: true });
+  const dir = path.join(MEDIA, p.slug);
+  const rel = (name) => `../../assets/projects/${p.slug}/${name}`;
+  await fs.mkdir(dir, { recursive: true });
 
   const imageMap = new Map(); // remote base url -> local relative path
   let imgCount = 0;
@@ -92,10 +96,10 @@ for (const p of posts) {
     if (imageMap.has(base)) return imageMap.get(base);
     const ext = (path.extname(new URL(base).pathname) || '.jpg').toLowerCase();
     const name = `${String(++imgCount).padStart(2, '0')}-${path.basename(new URL(base).pathname, ext).replace(/[^a-z0-9_-]/gi, '-').toLowerCase()}${ext}`;
-    const ok = await download(sized(base), path.join(dir, 'images', name));
-    const rel = ok ? `./images/${name}` : base;
-    imageMap.set(base, rel);
-    return rel;
+    const ok = await download(sized(base), path.join(dir, name));
+    const local = ok ? rel(name) : base;
+    imageMap.set(base, local);
+    return local;
   }
 
   // Pre-download every image in the content so the converter can rewrite synchronously.
@@ -148,10 +152,10 @@ for (const p of posts) {
   if (p.featured_image) cover = await localImage(p.featured_image);
   else if (imageMap.size) cover = [...imageMap.values()][0];
   else if (videos.length) {
-    const f = path.join(dir, 'images', 'cover-video.jpg');
+    const f = path.join(dir, 'cover-video.jpg');
     if (await download(`https://i.ytimg.com/vi/${videos[0]}/maxresdefault.jpg`, f)
       || await download(`https://i.ytimg.com/vi/${videos[0]}/hqdefault.jpg`, f)) {
-      cover = './images/cover-video.jpg';
+      cover = rel('cover-video.jpg');
       // Cut away YouTube's black letterbox bars (needs ImageMagick; skipped if missing).
       try { execFileSync('convert', [f, '-bordercolor', 'black', '-border', '1', '-fuzz', '12%', '-trim', '+repage', '-quality', '85', f]); } catch {}
     }
@@ -174,7 +178,7 @@ for (const p of posts) {
     ...(postComments.length ? { comments: postComments } : {}),
   };
   const yaml = Object.entries(fm).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n');
-  await fs.writeFile(path.join(dir, 'index.md'), `---\n${yaml}\n---\n\n${body}\n`);
+  await fs.writeFile(path.join(OUT, `${p.slug}.md`), `---\n${yaml}\n---\n\n${body}\n`);
   console.log(`${fm.date}  ${fm.category.padEnd(18)} ${p.slug}  (${imageMap.size} img, ${videos.length} video, ${postComments.length} comments)`);
 }
 

@@ -1,0 +1,65 @@
+# Configuration for Pages CMS (https://app.pagescms.org) – the browser form for editing the website.
+media:
+  input: src/assets/projects
+  output: ../../assets/projects
+  categories: [image]
+
+content:
+  - name: projects
+    label: Projects
+    description: Every project shown on zuerich.technology. Saving publishes the change within 1–2 minutes.
+    type: collection
+    path: src/content/projects
+    filename: "{fields.title}.md"
+    view:
+      fields: [title, category, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: category
+        label: Category
+        type: select
+        required: true
+        options:
+          values: [Retro Gaming, Displays & Clocks, Bitcoin & Crypto, Art, Microcontroller, VR & AR, Audio]
+      - name: summary
+        label: Short summary
+        description: One or two sentences for the project card on the homepage.
+        type: text
+      - name: cover
+        label: Cover image
+        description: Shown on the project card. Upload into a folder named like the project.
+        type: image
+      - name: draft
+        label: Draft – not published yet
+        type: boolean
+        default: false
+      - name: body
+        label: Text
+        description: "Tip: a YouTube link alone on its own line becomes a video. Several images directly after each other become a gallery."
+        type: rich-text
+      - name: originalUrl
+        label: Original WordPress URL
+        type: string
+        hidden: true
+      - name: comments
+        label: Old comments from WordPress
+        type: object
+        list: true
+        hidden: true
+        fields:
+          - { name: author, label: Author, type: string }
+          - { name: date, label: Date, type: string }
+          - { name: text, label: Text, type: text }
+
