@@ -21,10 +21,10 @@ export const LINKS = {
 // Comments via giscus (GitHub Discussions). Fill in after the repository exists:
 // https://giscus.app gives you these values.
 export const GISCUS = {
-  repo: '',
-  repoId: '',
-  category: 'Comments',
-  categoryId: '',
+  repo: 'Rudolf911red/zuerich.technology-Website',
+  repoId: 'R_kgDOV-R-rg',
+  category: 'Announcements',
+  categoryId: 'DIC_kwDOV-R-rs4DMHji',
 };
 
 /** Prefix a site path with the configured base path. */
