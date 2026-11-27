@@ -12,7 +12,7 @@ const linkify = (t: string) => t
   <section class="comments" aria-labelledby="comments-title">
     <div class="comments-head">
       <h2 id="comments-title">Comments{legacy.length > 0 && <span class="muted"> {legacy.length}</span>}</h2>
-      {giscusReady && <button type="button" class="write" id="write-comment" aria-expanded="false" aria-controls="giscus-box">Write a comment</button>}
+      {legacy.length === 0 && giscusReady && <button type="button" class="write" id="write-comment" aria-expanded="false" aria-controls="giscus-box">Write a comment</button>}
     </div>
     {legacy.length > 0 && (
       <ol class="legacy">
@@ -24,6 +24,7 @@ const linkify = (t: string) => t
         ))}
       </ol>
     )}
+    {legacy.length > 0 && giscusReady && <button type="button" class="write" id="write-comment" aria-expanded="false" aria-controls="giscus-box">Write a comment</button>}
     {giscusReady && (
       <div id="giscus-box" class="giscus-box" data-open="false">
       <script is:inline src="https://giscus.app/client.js"
@@ -34,7 +35,7 @@ const linkify = (t: string) => t
         data-mapping="pathname"
         data-strict="1"
         data-reactions-enabled="1"
-        data-input-position="top"
+        data-input-position="bottom"
         data-theme="dark"
         data-lang="en"
         crossorigin="anonymous"
