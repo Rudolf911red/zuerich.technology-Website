@@ -4,7 +4,6 @@ import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getProjects } from '../lib/projects';
 import { CATEGORIES, AUTHOR, SINCE, url } from '../consts';
-import headerImg from '../assets/site/header-dumbcraft.jpg';
 
 const projects = await getProjects();
 const [latest] = projects;
@@ -13,15 +12,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: '
 ---
 <Base nav="projects">
   <section class="wrap hero">
-    <div class="hero-text">
-      <p class="eyebrow">DIY electronics · retro tech · art — since {SINCE}</p>
-      <h1>Things I build with solder, code and a bit of nostalgia.</h1>
-      <p class="lead">Hi, I'm {AUTHOR} from Zurich. This is my workshop log — from nixie clocks and Bitcoin satellites to a brand-new Vectrex game.</p>
-    </div>
-    <figure class="hero-fig">
-      <Image src={headerImg} alt="Home-made AVR board with network cable in front of a Minecraft world" widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 480px" loading="eager" fetchpriority="high" />
-      <figcaption class="mono">dumbcraft · Minecraft on an ATmega328p</figcaption>
-    </figure>
+    <p class="eyebrow">DIY electronics · retro tech · art — since {SINCE}</p>
+    <h1>Things I build with solder, code and a bit of nostalgia.</h1>
+    <p class="lead">Hi, I'm {AUTHOR} from Zurich. This is my workshop log — from nixie clocks and Bitcoin satellites to a brand-new Vectrex game.</p>
   </section>
 
   {latest && (
@@ -80,15 +73,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: '
 </script>
 
 <style>
-  /* Hero: title left, the old WordPress header photo ("dumbcraft") right */
-  .hero { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding-top: 88px; padding-bottom: 56px; }
-  .hero-text { flex: 1 1 520px; }
-  .hero h1 { margin: 20px 0 0; font-size: clamp(38px, 5.6vw, 68px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; }
+  .hero { padding-top: 88px; padding-bottom: 56px; }
+  .hero h1 { margin: 20px 0 0; font-size: clamp(38px, 7vw, 84px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; max-width: 960px; }
   .lead { margin: 28px 0 0; font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 640px; }
-  .hero-fig { flex: 1 1 340px; margin: 0; }
-  .hero-fig :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3.4; object-fit: cover; border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 0 60px rgb(255 138 61 / .18); transform: rotate(1.5deg); display: block; }
-  .hero-fig figcaption { margin-top: 14px; font-size: 13px; color: var(--muted); text-align: right; }
-  @media (max-width: 700px) { .hero { padding-top: 56px; gap: 36px; } .hero-fig :global(img) { transform: none; } }
 
   .featured { display: flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; color: var(--text); }
   .featured:hover { color: var(--text); border-color: var(--border-strong); }
