@@ -12,4 +12,8 @@ A few weeks ago I [built my own EEPROM programmer](/projects/creating-game-for-v
 
 Starflake has quite a history: it is based on **Vectrex Thrust** by Ville Krumlinde (2004), his Vectrex version of the classic **Thrust** by Jeremy C. Smith (1986). Ville's engine and core gameplay gave me a strong foundation to build on. I modified and souped it up – with a little help from modern AI along the way – adding a new ship, new objects, new levels and my own title music. It will run on the real console from a home-made cartridge with a 28C256 EEPROM.
 
+The game hardware is already waiting: a 28C256 EEPROM, two cartridge boards (one with a ZIF socket, one with a regular socket) and a red case I 3D-printed myself.
+
+![Starflake cartridge hardware: 28C256 EEPROM, cartridge boards and a 3D-printed red case](../../assets/projects/starflake-vectrex-game-teaser/cartridge-hardware.jpg)
+
 This is just a first preview. More details, screenshots and a video of Starflake running on the real console will follow here soon – stay tuned!
