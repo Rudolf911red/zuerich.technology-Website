@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import portrait from '../assets/site/ruedi.jpg';
 import { getProjects } from '../lib/projects';
 import { AUTHOR, SINCE, url } from '../consts';
 
@@ -7,8 +9,13 @@ const projects = await getProjects();
 ---
 <Base title="About" nav="about">
   <section class="wrap about">
-    <p class="eyebrow">About</p>
-    <h1>Hi, I'm {AUTHOR}.</h1>
+    <div class="about-head">
+      <Image src={portrait} alt={`Portrait of ${AUTHOR}`} widths={[240, 480]} sizes="240px" loading="eager" class="portrait" />
+      <div>
+        <p class="eyebrow">About</p>
+        <h1>Hi, I'm {AUTHOR}.</h1>
+      </div>
+    </div>
     <div class="prose">
       <p>I live in Zurich and have been building things since long before this site existed. Since {SINCE} I document my DIY projects here: microcontrollers, nixie tubes and vintage displays, solar-powered Bitcoin gadgets, retro gaming hardware and electronics that double as art.</p>
       <p>Most projects start with a "what if…?" and end with a video. Feel free to leave a comment below a project if you have questions or want to build something similar.</p>
@@ -20,6 +27,8 @@ const projects = await getProjects();
 
 <style>
   .about { max-width: 820px; padding-top: 88px; }
-  .about h1 { margin: 16px 0 32px; font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; }
+  .about-head { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 36px; margin-bottom: 36px; }
+  .about-head :global(.portrait) { width: 200px; height: 200px; object-fit: cover; border-radius: 24px; border: 1px solid var(--border-strong); box-shadow: 0 0 48px rgb(255 138 61 / .14); }
+  .about h1 { margin: 16px 0 0; font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; }
   .small { font-size: 15px; }
 </style>
