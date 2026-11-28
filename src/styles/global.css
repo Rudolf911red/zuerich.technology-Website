@@ -72,6 +72,9 @@ a:hover { color: var(--accent-hover); }
 .prose { font-size: 18px; line-height: 1.7; }
 .prose > * { margin: 0 0 1.2em; }
 .prose h2, .prose h3 { line-height: 1.2; letter-spacing: -0.01em; margin-top: 1.8em; }
+/* Date line of an update: an italic-only paragraph right after a heading, styled like the post date */
+.prose :is(h2, h3) + p:has(> em:only-child) { margin-top: -0.4em; font-family: var(--mono); font-size: 14px; color: var(--muted); }
+.prose :is(h2, h3) + p:has(> em:only-child) em { font-style: normal; }
 .prose a { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 3px; overflow-wrap: anywhere; }
 .prose img { display: block; border-radius: 12px; border: 1px solid var(--border); cursor: zoom-in; background: #000; }
 .prose p:has(> img + img) { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }

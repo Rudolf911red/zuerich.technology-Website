@@ -17,6 +17,16 @@ Tipps für den Text:
 - Ein YouTube-Link allein auf einer Zeile wird automatisch zum Video.
 - Mehrere Bilder direkt hintereinander werden als Galerie angezeigt.
 - **Draft** anhaken, wenn das Projekt noch nicht erscheinen soll.
+- **Updates** zu einem bestehenden Projekt: unten eine Überschrift und direkt darunter das Datum kursiv,
+  dann wird es wie das Datum des Hauptbeitrags angezeigt:
+
+  ```markdown
+  ## Update: was neu ist
+
+  *28 November 2026*
+
+  Text zum Update …
+  ```
 
 ### Von Hand (Markdown)
 

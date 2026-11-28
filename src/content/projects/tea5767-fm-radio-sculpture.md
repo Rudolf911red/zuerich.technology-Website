@@ -11,7 +11,9 @@ https://www.youtube.com/watch?v=o6YMqInI4hA
 
 Finally it is here: The FM radio sculpture
 
-## Work in progress (September 2022)
+## Work in progress
+
+*30 September 2022*
 
 A first look at the parts: the TEA5767 FM radio module and a Pro Micro, connected with bent copper wire.
 
