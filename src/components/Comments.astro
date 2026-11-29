@@ -1,30 +1,54 @@
 ---
-import { GISCUS } from '../consts';
+import { GISCUS, COMMENTS } from '../consts';
 
-interface Props { legacy: { author: string; date: string; text: string }[]; }
-const { legacy } = Astro.props;
-const giscusReady = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
+type Comment = { author: string; date: string; text: string };
+interface Props { slug: string; legacy: Comment[]; }
+const { slug, legacy } = Astro.props;
+
+// New comments (written via the form) live in src/data/comments/<slug>.json.
+const files = import.meta.glob<{ default: Comment[] }>('../data/comments/*.json', { eager: true });
+const fresh = files[`../data/comments/${slug}.json`]?.default ?? [];
+const all = [...legacy, ...fresh];
+
+const formReady = Boolean(COMMENTS.endpoint && COMMENTS.turnstileSiteKey);
+const giscusReady = !formReady && Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
+const canWrite = formReady || giscusReady;
 const linkify = (t: string) => t
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" rel="nofollow noopener">$1</a>');
+  .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" rel="nofollow noopener">$1</a>')
+  .replace(/\n/g, '<br>');
+const writeBtn = `<button type="button" class="write" id="write-comment" aria-expanded="false" aria-controls="${formReady ? 'comment-form' : 'giscus-box'}">Write a comment</button>`;
 ---
-{(legacy.length > 0 || giscusReady) && (
+{(all.length > 0 || canWrite) && (
   <section class="comments" aria-labelledby="comments-title">
     <div class="comments-head">
-      <h2 id="comments-title">Comments{legacy.length > 0 && <span class="muted"> {legacy.length}</span>}</h2>
-      {legacy.length === 0 && giscusReady && <button type="button" class="write" id="write-comment" aria-expanded="false" aria-controls="giscus-box">Write a comment</button>}
+      <h2 id="comments-title">Comments<span class="muted" id="comment-count">{all.length > 0 ? ` ${all.length}` : ''}</span></h2>
+      {all.length === 0 && canWrite && <Fragment set:html={writeBtn} />}
     </div>
-    {legacy.length > 0 && (
-      <ol class="legacy">
-        {legacy.map((c) => (
-          <li>
-            <p class="who mono"><strong>{c.author === 'ruedi68' ? 'Ruedi (author)' : c.author}</strong> · {c.date}</p>
-            <p set:html={linkify(c.text)} />
-          </li>
-        ))}
-      </ol>
+    <ol class="legacy" id="comment-list" hidden={all.length === 0}>
+      {all.map((c) => (
+        <li>
+          <p class="who mono"><strong>{c.author === 'ruedi68' ? 'Ruedi (author)' : c.author}</strong> · {c.date}</p>
+          <p set:html={linkify(c.text)} />
+        </li>
+      ))}
+    </ol>
+    {all.length > 0 && canWrite && <Fragment set:html={writeBtn} />}
+
+    {formReady && (
+      <form id="comment-form" class="comment-form" hidden data-endpoint={COMMENTS.endpoint} data-sitekey={COMMENTS.turnstileSiteKey} data-slug={slug}>
+        <label>Name <input name="author" required maxlength="60" autocomplete="name"></label>
+        <label>Comment <textarea name="text" required maxlength="3000" rows="5"></textarea></label>
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        <div class="ts" id="ts-box"></div>
+        <div class="form-row">
+          <button type="submit" class="send">Post comment</button>
+          <p class="status mono" id="comment-status" aria-live="polite"></p>
+        </div>
+        <p class="note muted">No account needed. Your name and comment will be public.</p>
+      </form>
     )}
-    {legacy.length > 0 && giscusReady && <button type="button" class="write" id="write-comment" aria-expanded="false" aria-controls="giscus-box">Write a comment</button>}
+
     {giscusReady && (
       <div id="giscus-box" class="giscus-box" data-open="false">
       <script is:inline src="https://giscus.app/client.js"
@@ -46,22 +70,89 @@ const linkify = (t: string) => t
 )}
 
 <script>
-  // The giscus widget stays folded away until someone clicks the button.
-  // If giscus reports comments, the button says how many there are.
-  const box = document.getElementById('giscus-box');
+  declare global { interface Window { turnstile?: { render: (el: HTMLElement, o: object) => string; reset: (id?: string) => void } } }
+
   const btn = document.getElementById('write-comment');
+  const form = document.getElementById('comment-form') as HTMLFormElement | null;
+  const box = document.getElementById('giscus-box');
+
   btn?.addEventListener('click', () => {
-    if (!box) return;
-    box.dataset.open = 'true';
     btn.setAttribute('aria-expanded', 'true');
     btn.hidden = true;
+    if (form) openForm(form);
+    if (box) box.dataset.open = 'true';
   });
+
+  // giscus fallback: label the button with the number of comments there.
   window.addEventListener('message', (e) => {
     if (e.origin !== 'https://giscus.app' || !btn) return;
     const d = (e.data as { giscus?: { discussion?: { totalCommentCount?: number; totalReplyCount?: number } } })?.giscus?.discussion;
     const n = d ? (d.totalCommentCount || 0) + (d.totalReplyCount || 0) : 0;
     if (n > 0) btn.textContent = `Show ${n} comment${n === 1 ? '' : 's'} · write`;
   });
+
+  let widgetId: string | undefined;
+
+  function openForm(f: HTMLFormElement) {
+    f.hidden = false;
+    (f.elements.namedItem('author') as HTMLInputElement).focus();
+    // Load Cloudflare Turnstile (spam check) only when someone wants to write.
+    const render = () => {
+      widgetId = window.turnstile!.render(document.getElementById('ts-box')!, { sitekey: f.dataset.sitekey, theme: 'dark', size: 'flexible' });
+    };
+    if (window.turnstile) return render();
+    (window as unknown as Record<string, () => void>).__turnstileReady = render;
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__turnstileReady';
+    s.async = true;
+    document.head.appendChild(s);
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const status = document.getElementById('comment-status')!;
+    const send = form.querySelector<HTMLButtonElement>('.send')!;
+    const fd = new FormData(form);
+    const token = String(fd.get('cf-turnstile-response') || '');
+    if (!token) { status.textContent = 'Please wait a moment for the spam check, then try again.'; return; }
+    send.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.dataset.endpoint!, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: form.dataset.slug, author: fd.get('author'), text: fd.get('text'), website: fd.get('website'), token }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.ok) throw new Error(out.error || 'Something went wrong, please try again.');
+      if (out.comment) showComment(out.comment);
+      form.reset();
+      status.textContent = 'Thanks! Your comment is visible for everyone within 1–2 minutes.';
+    } catch (err) {
+      status.textContent = (err as Error).message;
+    } finally {
+      send.disabled = false;
+      window.turnstile?.reset(widgetId);
+    }
+  });
+
+  function showComment(c: { author: string; date: string; text: string }) {
+    const list = document.getElementById('comment-list')!;
+    const li = document.createElement('li');
+    const who = document.createElement('p');
+    who.className = 'who mono';
+    const strong = document.createElement('strong');
+    strong.textContent = c.author;
+    who.append(strong, ` · ${c.date}`);
+    const p = document.createElement('p');
+    p.style.whiteSpace = 'pre-line';
+    p.textContent = c.text;
+    li.append(who, p);
+    list.append(li);
+    list.hidden = false;
+    const count = document.getElementById('comment-count')!;
+    count.textContent = ` ${list.children.length}`;
+  }
 </script>
 
 <style>
@@ -69,14 +160,29 @@ const linkify = (t: string) => t
   .comments-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .comments h2 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
   .comments h2 .muted { font-weight: 400; }
-  .write { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: 500 14px var(--mono); cursor: pointer; }
-  .write:hover { border-color: var(--accent); color: var(--accent); }
+  .comments :global(.write) { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: 500 14px var(--mono); cursor: pointer; }
+  .comments :global(.write:hover) { border-color: var(--accent); color: var(--accent); }
   /* Rendered off-screen (not display:none) so giscus loads and can report its comment count for the button. */
   .giscus-box[data-open='false'] { position: absolute; left: -9999px; width: 760px; height: 0; overflow: hidden; }
   .giscus-box[data-open='true'] { margin-top: 20px; }
   .legacy { list-style: none; margin: 0 0 32px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-  .legacy li { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
-  .legacy p { margin: 0; overflow-wrap: anywhere; }
-  .who { font-size: 13px; color: var(--muted); margin-bottom: 6px !important; }
-  .who strong { color: var(--text); font-weight: 500; }
+  .legacy :global(li) { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+  .legacy :global(p) { margin: 0; overflow-wrap: anywhere; }
+  .legacy :global(.who) { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .legacy :global(.who strong) { color: var(--text); font-weight: 500; }
+
+  .comment-form { display: flex; flex-direction: column; gap: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+  .comment-form[hidden] { display: none; }
+  .comment-form label { display: flex; flex-direction: column; gap: 6px; font: 500 13px var(--mono); color: var(--muted); }
+  .comment-form input, .comment-form textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.5; font-family: inherit; }
+  .comment-form textarea { resize: vertical; min-height: 120px; }
+  .comment-form input:focus, .comment-form textarea:focus { outline: none; border-color: var(--accent); }
+  .comment-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .ts { min-height: 65px; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  .send { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); font: 600 14px var(--mono); cursor: pointer; }
+  .send:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .send:disabled { opacity: .6; cursor: wait; }
+  .status { margin: 0; font-size: 13px; color: var(--muted); }
+  .note { margin: 0; font-size: 13px; }
 </style>

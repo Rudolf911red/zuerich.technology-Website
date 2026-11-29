@@ -71,6 +71,8 @@ Danach http://localhost:4321 im Browser öffnen.
 | `src/pages/` | Startseite, Projektseite, About, RSS, 404 |
 | `src/consts.ts` | Seitentitel, Kategorien, Links, Kommentar-Einstellungen |
 | `src/styles/global.css` | Farben und Design |
+| `src/data/comments/` | neue Kommentare aus dem Formular, je eine JSON-Datei pro Projekt |
+| `comments-worker/` | Cloudflare Worker für die Kommentare und die [Einrichtungsanleitung](comments-worker/ANLEITUNG.md) |
 | `src/data/redirects.json` | Weiterleitungen von den alten WordPress-Adressen |
 | `scripts/import-wordpress.mjs` | einmaliger Import aus dem alten WordPress-Blog |
 | `.github/workflows/deploy.yml` | baut und veröffentlicht die Seite bei jedem Push auf `main` |

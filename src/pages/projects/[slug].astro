@@ -32,7 +32,7 @@ const dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'lon
       <Content />
     </div>
 
-    <Comments legacy={comments} />
+    <Comments slug={project.id} legacy={comments} />
   </article>
 
   {(newer || older) && (

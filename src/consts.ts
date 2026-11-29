@@ -18,7 +18,14 @@ export const LINKS = {
   github: '',
 };
 
-// Comments via giscus (GitHub Discussions). Fill in after the repository exists:
+// Comments without login: form → Cloudflare Worker (comments-worker/worker.js) → src/data/comments/<slug>.json.
+// Fill in the worker URL and the public Turnstile site key; until then giscus below is used.
+export const COMMENTS = {
+  endpoint: '',
+  turnstileSiteKey: '',
+};
+
+// Fallback: comments via giscus (GitHub Discussions). Fill in after the repository exists:
 // https://giscus.app gives you these values.
 export const GISCUS = {
   repo: 'Rudolf911red/zuerich.technology-Website',
