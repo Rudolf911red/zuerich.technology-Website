@@ -52,7 +52,7 @@ const dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'lon
 </Base>
 
 <script>
-  // A link to an .mp4 file alone on its own line becomes a video player.
+  // A link to an .mp4 file alone on its own line becomes a looping video player.
   // A .jpg with the same name next to the video is used as preview image.
   for (const p of document.querySelectorAll<HTMLParagraphElement>('.prose p')) {
     const a = p.firstElementChild as HTMLAnchorElement | null;
@@ -63,9 +63,14 @@ const dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'lon
     v.className = 'clip';
     v.src = a.href;
     v.poster = a.href.replace(/\.mp4$/i, '.jpg');
+    // Short clips play right away in a loop. Browsers only allow that without
+    // sound, so they start muted; the speaker icon turns the sound on.
     v.controls = true;
     v.playsInline = true;
-    v.preload = 'none';
+    v.muted = true;
+    v.loop = true;
+    v.autoplay = true;
+    v.preload = 'auto';
     p.replaceWith(v);
   }
 
