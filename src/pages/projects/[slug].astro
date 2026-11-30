@@ -63,9 +63,20 @@ const dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'lon
     v.className = 'clip';
     v.src = a.href;
     v.poster = a.href.replace(/\.mp4$/i, '.jpg');
-    // Short clips play right away in a loop. Browsers only allow that without
-    // sound, so they start muted; the speaker icon turns the sound on.
-    v.controls = true;
+    // Short clips play right away in a loop, clean, without player controls.
+    // Browsers only allow autoplay without sound, so they start muted.
+    // A tap on the video turns the sound on and shows the controls.
+    v.controls = false;
+    v.title = 'Tap for sound';
+    v.style.cursor = 'pointer';
+    v.addEventListener('click', () => {
+      v.muted = false;
+      v.controls = true;
+      v.style.cursor = '';
+      v.removeAttribute('title');
+      v.play();
+    }, { once: true });
+    v.disablePictureInPicture = true;
     v.playsInline = true;
     v.muted = true;
     v.loop = true;
