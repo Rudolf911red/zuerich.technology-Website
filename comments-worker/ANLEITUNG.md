@@ -4,7 +4,7 @@ Besucher schreiben Name und Kommentar ins Formular unter einem Projekt. Ein klei
 Cloudflare Worker prüft den Spamschutz (Turnstile) und speichert den Kommentar in
 `src/data/comments/<projekt>.json` in diesem Repository. Die Website baut sich neu,
 nach 1–2 Minuten ist der Kommentar für alle sichtbar. Für jeden neuen Kommentar
-legt der Worker ein (sofort geschlossenes) GitHub-Issue an – dadurch kommt eine Mail.
+kommt eine Push-Nachricht aufs Handy (App «ntfy», siehe unten).
 
 Kosten: keine (Cloudflare-Gratisplan, GitHub).
 
@@ -18,7 +18,6 @@ Kosten: keine (Cloudflare-Gratisplan, GitHub).
 4. **Repository access:** «Only select repositories» → `zuerich.technology-Website`.
 5. **Permissions → Repository permissions:**
    - **Contents:** Read and write
-   - **Issues:** Read and write
 6. **Generate token** und den Token kopieren (beginnt mit `github_pat_…`). Er wird nur einmal angezeigt.
 
 ## 2. Cloudflare: Spamschutz (Turnstile) einrichten
@@ -44,6 +43,14 @@ Kosten: keine (Cloudflare-Gratisplan, GitHub).
    → **Deploy**.
 5. Oben steht die Adresse des Workers, z. B. `https://zuerich-comments.<name>.workers.dev`
    → an Claude schicken.
+
+## Benachrichtigung aufs Handy (ntfy)
+
+1. App **ntfy** installieren (App Store / Google Play, gratis, ohne Konto).
+2. In der App **+** → Topic: den geheimen Kanalnamen eingeben (z. B. `zt-comments-…`, steht nicht hier im
+   Repository, weil jeder mit dem Namen mitlesen könnte) → **Subscribe**.
+3. Beim Worker in Cloudflare → Settings → Variables and Secrets → **Add**: Typ **Secret**,
+   Name `NTFY_TOPIC`, Wert = derselbe Kanalname → **Deploy**.
 
 ## 4. Website umstellen
 

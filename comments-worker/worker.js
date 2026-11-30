@@ -4,17 +4,20 @@
 // The worker checks Cloudflare Turnstile, then appends the comment to
 // src/data/comments/<slug>.json in the GitHub repository. That commit
 // rebuilds the site, so the comment is public after 1–2 minutes.
-// Optionally it also opens (and closes) a GitHub issue, which sends the
-// site owner an email for every new comment.
+// For every new comment it sends a push message to the owner's phone via
+// ntfy (https://ntfy.sh, free app, no account) when NTFY_TOPIC is set.
 //
 // Secrets to set in Cloudflare (Settings → Variables and Secrets):
 //   GITHUB_TOKEN      fine-grained token, only this repo: Contents read/write (+ Issues read/write for emails)
 //   TURNSTILE_SECRET  secret key of the Turnstile widget
+//   NTFY_TOPIC        (optional) secret ntfy topic name for push notifications
 
 const REPO = 'Rudolf911red/zuerich.technology-Website';
 const BRANCH = 'main';
 const ALLOWED_ORIGINS = ['https://zuerich.technology', 'https://www.zuerich.technology', 'http://localhost:4321'];
-const NOTIFY_BY_ISSUE = true; // email the owner via a GitHub issue for each new comment
+// GitHub issue per comment. Off: GitHub never emails you about your own actions,
+// and the worker acts with the owner's token. Notifications go via ntfy instead.
+const NOTIFY_BY_ISSUE = false;
 
 const MAX_AUTHOR = 60;
 const MAX_TEXT = 3000;
@@ -82,6 +85,7 @@ export default {
         ...(sha ? { sha } : {}),
       });
       if (put.status === 200 || put.status === 201) {
+        if (env.NTFY_TOPIC) await push(env.NTFY_TOPIC, slug, comment).catch(() => {});
         if (NOTIFY_BY_ISSUE) await notify(gh, slug, comment).catch(() => {});
         return reply(200, { ok: true, comment });
       }
@@ -134,6 +138,21 @@ async function notify(gh, slug, c) {
     const issue = await res.json();
     await gh('PATCH', `issues/${issue.number}`, { state: 'closed' });
   }
+}
+
+async function push(topic, slug, c) {
+  // JSON publishing keeps umlauts and emojis intact (HTTP headers would not).
+  await fetch('https://ntfy.sh/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      topic,
+      title: `New comment by ${c.author}`,
+      message: `${slug}\n\n${c.text}`.slice(0, 3500),
+      click: `https://zuerich.technology/projects/${slug}/`,
+      tags: ['speech_balloon'],
+    }),
+  });
 }
 
 function toBase64(str) {
