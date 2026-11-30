@@ -33,4 +33,4 @@ Stay tuned for more updates as I continue this journey into Vectrex hardware, re
 
 To burn the EEPROMs I found an easy-to-use program, the Simple EEPROM Writer by K. Adcock (link above). After a little pimping it now burns around 8 times faster, no longer fails on the first write after start-up, and has a much clearer interface.
 
-![My pimped version of the Simple EEPROM Writer for Vectrex 28C256 cartridges](../../assets/projects/creating-game-for-vectrex-from-nostalgia-to-new-technology/simple-eeprom-writer.png)
+![My pimped version of the Simple EEPROM Writer for Vectrex 28C256 cartridges](/images/simple-eeprom-writer.png)
