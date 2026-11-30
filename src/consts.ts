@@ -22,7 +22,7 @@ export const LINKS = {
 // Fill in the worker URL and the public Turnstile site key; until then giscus below is used.
 export const COMMENTS = {
   endpoint: '',
-  turnstileSiteKey: '',
+  turnstileSiteKey: '0x4AAAAAAGZUOQQsCFuWkPpf',
 };
 
 // Fallback: comments via giscus (GitHub Discussions). Fill in after the repository exists:
