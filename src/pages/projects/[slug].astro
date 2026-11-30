@@ -52,6 +52,23 @@ const dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'lon
 </Base>
 
 <script>
+  // A link to an .mp4 file alone on its own line becomes a video player.
+  // A .jpg with the same name next to the video is used as preview image.
+  for (const p of document.querySelectorAll<HTMLParagraphElement>('.prose p')) {
+    const a = p.firstElementChild as HTMLAnchorElement | null;
+    if (p.childElementCount !== 1 || !a || a.tagName !== 'A') continue;
+    const href = a.getAttribute('href') || '';
+    if (!/\.mp4$/i.test(href) || p.textContent!.trim() !== a.textContent!.trim()) continue;
+    const v = document.createElement('video');
+    v.className = 'clip';
+    v.src = a.href;
+    v.poster = a.href.replace(/\.mp4$/i, '.jpg');
+    v.controls = true;
+    v.playsInline = true;
+    v.preload = 'none';
+    p.replaceWith(v);
+  }
+
   // A YouTube link alone on its own line becomes a click-to-play video
   // (nothing is loaded from YouTube itself before you click).
   const ytId = (href: string) => {

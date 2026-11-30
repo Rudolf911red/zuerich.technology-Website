@@ -6,7 +6,7 @@ summary: "Sneak preview: my own game for the Vectrex is taking shape. Its name i
 cover: "../../assets/projects/starflake-vectrex-game-teaser/cover.jpg"
 ---
 
-![Starflake logo](../../assets/projects/starflake-vectrex-game-teaser/starflake-logo.png)
+[/videos/starflake-teaser.mp4](/videos/starflake-teaser.mp4)
 
 A few weeks ago I [built my own EEPROM programmer](/projects/creating-game-for-vectrex-from-nostalgia-to-new-technology/) so I could write custom game ROMs for the Vectrex. Now my first game project is on its way – and it has a name: **Starflake**.
 
