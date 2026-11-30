@@ -112,6 +112,13 @@ const dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'lon
     }, { once: true });
   }
 
+  // Images whose file name ends in "@2x" (e.g. screenshots) are shown at half
+  // their pixel size: sharp on high-resolution screens, not oversized elsewhere.
+  for (const img of document.querySelectorAll<HTMLImageElement>('.prose img[src*="@2x."]')) {
+    const fit = () => { if (img.naturalWidth) img.style.width = `${img.naturalWidth / 2}px`; };
+    if (img.complete) fit(); else img.addEventListener('load', fit, { once: true });
+  }
+
   // Lightbox for images in the text.
   const dlg = document.getElementById('lightbox') as HTMLDialogElement;
   const big = dlg.querySelector('img')!;
