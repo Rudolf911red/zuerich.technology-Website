@@ -21,7 +21,7 @@ export const LINKS = {
 // Comments without login: form → Cloudflare Worker (comments-worker/worker.js) → src/data/comments/<slug>.json.
 // Fill in the worker URL and the public Turnstile site key; until then giscus below is used.
 export const COMMENTS = {
-  endpoint: '',
+  endpoint: 'https://zuerich-comments.rudolf911red.workers.dev/',
   turnstileSiteKey: '0x4AAAAAAGZUOQQsCFuWkPpf',
 };
 
