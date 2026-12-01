@@ -41,7 +41,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: '
         {used.map((c) => <button type="button" class="chip" aria-pressed="false" data-filter={c}>{c}</button>)}
       </div>
     </div>
-    <div class="grid" id="grid">
+    <div class="grid" id="grid" data-filter="all">
       {projects.map((p, i) => <ProjectCard project={p} eager={i < 3} />)}
     </div>
   </section>
@@ -59,6 +59,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: '
       if (show) n++;
     }
     for (const b of chips) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
+    document.getElementById('grid')!.dataset.filter = filter;
     count.textContent = String(n);
   }
   for (const b of chips) {
@@ -88,6 +89,8 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: '
   .more { color: var(--accent); font-size: 15px; }
 
   .projects { padding-top: 80px; }
+  /* The latest project is already shown large above – in the unfiltered list it would appear twice in a row. */
+  .grid[data-filter='all'] > :global(.card:first-child) { display: none; }
   .projects-head { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 28px; }
   .projects-head h2 { margin: 0; font-size: 32px; letter-spacing: -0.02em; }
   .projects-head h2 .muted { font-weight: 400; }
