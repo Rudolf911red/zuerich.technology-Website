@@ -20,4 +20,12 @@ The game hardware is already waiting: a 28C256 EEPROM, two cartridge boards (one
 
 ![Starflake cartridge hardware: 28C256 EEPROM, cartridge boards and a 3D-printed red case](../../assets/projects/starflake-vectrex-game-teaser/cartridge-hardware.jpg)
 
+## Update: the cartridge label
+
+*8 December 2026*
+
+The label for the cartridge is finished – a real retro-style label for the red 3D-printed case.
+
+![Starflake cartridge label: VECTREX cassette, Starflake logo, 2027 by Ruedi Wirz](../../assets/projects/starflake-vectrex-game-teaser/cartridge-label.png)
+
 This is just a first preview. More details, screenshots and a video of Starflake running on the real console will follow here soon – stay tuned!
