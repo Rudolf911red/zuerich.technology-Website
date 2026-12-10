@@ -29,8 +29,60 @@ Stay tuned for more updates as I continue this journey into Vectrex hardware, re
 
 ## Update: faster EEPROM burning software
 
-*28 November 2026*
+*10 December 2026*
 
-To burn the EEPROMs I found an easy-to-use program, the Simple EEPROM Writer by K. Adcock (link above). After a little pimping it now writes around 10 times faster and reads around 15 times faster, no longer fails on the first write after start-up, and has a much clearer interface.
+To burn the EEPROMs I found an easy-to-use program, the Simple EEPROM Writer by K. Adcock (2017, link above). I pimped it up into version 2.2 – together with a new firmware 1.02 for the Arduino programmer. The wiring of the Arduino stays unchanged.
 
-![My pimped version of the Simple EEPROM Writer for Vectrex 28C256 cartridges](/images/simple-eeprom-writer@2x.png)
+![Simple EEPROM Writer 2.2 for Vectrex 28C256 cartridges](/images/simple-eeprom-writer@2x.png)
+
+### Speed
+
+| Operation (32 KB) | Original | Version 2.2 | Factor |
+| --- | --- | --- | --- |
+| Read | 2 min 05 s | 5 s | 25x |
+| Write | 1 min 50 s | 15 s | ~7x |
+
+Measured on the real hardware. When writing, pages that are already correct are skipped, so it can be even faster.
+
+- 500000 baud instead of 9600 – exact on the 16 MHz Mega, so the transfer is more reliable than before, not less
+- 64 bytes per command (one page of the 28C256) instead of 16
+- Reading is streamed: 64 blocks per command instead of a question and answer for each block
+- Pages that are already correct in the chip are not burned again. An 8 KB Vectrex game on an empty chip only needs 1/4 of the pages – which also saves wear on the chip
+- Fast port access in the firmware instead of digitalWrite()
+
+### Reliability
+
+- No more "Test failed (Timeout)" on the first try: the program waits until the Arduino has restarted after the port is opened
+- Detects a missing EEPROM, active write protection (SDP) and write errors – the original reported "OK" even without a chip
+- Every page is read back and checked by the Arduino right after writing; faulty bytes are written again
+- Checksum on every block in both directions, automatic retry
+- Write protection (SDP) with the correct addresses 5555/2AAA for the 28C256
+- "Verify" lists how many bytes differ and where
+
+### Operation
+
+- The window no longer freezes while working; progress bar with KB/s and the time needed
+- Clear error messages with tips instead of reason codes
+- Write options in the window: remove write protection first, verify after writing, write-protect afterwards (all off by default)
+- Images smaller than the EEPROM are repeated if they fit an exact number of times (1/2, 1/4, …), otherwise the rest is filled with 0xFF; the message shows how much space is still free
+- Data preview of the image to write or of the data read
+- "Read" warns if everything is 0xFF (empty or no chip)
+- Works with the old firmware 1.01 too (slower, 115200 baud)
+
+### Vectrex
+
+- Reads the cartridge header ("g GCE 1982" + title) and shows title and year of the game – for loaded images and for EEPROMs
+- Warns when a file has no Vectrex header (wrong file?) and asks before writing it
+- "Save" suggests the game title as file name
+
+### Comfort
+
+- Finds the Arduino's COM port by itself (e.g. "Arduino Mega 2560" or "USB-SERIAL CH340") and updates the list automatically when the Arduino is plugged in or out
+- Drag & drop: drop a ROM file anywhere into the window, or onto eewriter.exe / "Open with"
+- Remembers COM port, chip size, options, folders and window position; File → Recent Images lists the last 6 files
+- Ctrl+O loads an image, Ctrl+S saves one
+
+### Programmer firmware 1.02
+
+- The LEDs light steadily while reading (green) and writing (red) instead of flickering
+- Reports "READY" after start-up; the input buffer is protected against overflow

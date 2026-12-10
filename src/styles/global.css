@@ -96,3 +96,8 @@ a:hover { color: var(--accent-hover); }
 .lightbox { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
 .lightbox::backdrop { background: rgb(0 0 0 / .88); }
 .lightbox img { display: block; max-width: 96vw; max-height: 94vh; object-fit: contain; border-radius: 8px; }
+
+.prose table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 15px; }
+.prose th, .prose td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.prose th { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--muted); }
+.prose td:not(:first-child) { white-space: nowrap; }
