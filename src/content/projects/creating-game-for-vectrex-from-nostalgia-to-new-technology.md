@@ -33,6 +33,12 @@ Stay tuned for more updates as I continue this journey into Vectrex hardware, re
 
 To burn the EEPROMs I found an easy-to-use program, the Simple EEPROM Writer by K. Adcock (2017, link above). I pimped it up into version 2.2 – together with a new firmware 1.02 for the Arduino programmer. The wiring of the Arduino stays unchanged.
 
+This is what the original looked like:
+
+![The original Simple EEPROM Writer by K. Adcock](/images/simple-eeprom-writer-original@2x.png)
+
+And this is my version 2.2:
+
 ![Simple EEPROM Writer 2.2 for Vectrex 28C256 cartridges](/images/simple-eeprom-writer@2x.png)
 
 ### Speed
