@@ -41,6 +41,14 @@ And this is my version 2.2:
 
 ![Simple EEPROM Writer 2.2 for Vectrex 28C256 cartridges](/images/simple-eeprom-writer@2x.png)
 
+### New: burning animation
+
+*22 December 2026*
+
+While the programmer works, version 2.2 now shows a small animation: the Arduino sends the bits over to the EEPROM, the chip fills up page by page, and at the end the cartridge is recognised and gets its "well done".
+
+[/videos/eeprom-writer-burn.mp4](/videos/eeprom-writer-burn.mp4)
+
 ### Speed
 
 | Operation (32 KB) | Original | Version 2.2 | Factor |

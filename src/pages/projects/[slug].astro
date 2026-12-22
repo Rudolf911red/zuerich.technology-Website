@@ -82,6 +82,8 @@ const dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'lon
     v.loop = true;
     v.autoplay = true;
     v.preload = 'auto';
+    // Portrait clips (e.g. a program window) keep their shape and are not stretched to full width.
+    v.addEventListener('loadedmetadata', () => { if (v.videoHeight > v.videoWidth) v.classList.add('tall'); });
     p.replaceWith(v);
   }
 
