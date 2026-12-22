@@ -26,6 +26,8 @@ const year = new Date().getFullYear();
   <meta property="og:url" content={canonical}>
   {ogImage && <meta property="og:image" content={ogImage}>}
   <meta name="twitter:card" content="summary_large_image">
+  <!-- Cloudflare Web Analytics (cookie-free) -->
+  <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: "19548b167949425bbb1674cc2b3f98be" })}></script>
 </head>
 <body>
   <header class="site-header">
