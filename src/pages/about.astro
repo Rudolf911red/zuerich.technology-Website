@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import portrait from '../assets/site/ruedi.jpg';
 import { getProjects } from '../lib/projects';
-import { AUTHOR, SINCE, url } from '../consts';
+import { AUTHOR, SINCE, LINKS, url } from '../consts';
 
 const projects = await getProjects();
 ---
@@ -15,6 +15,7 @@ const projects = await getProjects();
       <p>I live in Zurich and have been building things since long before this site existed. Since {SINCE} I document my DIY projects here: microcontrollers, nixie tubes and vintage displays, solar-powered Bitcoin gadgets, retro gaming hardware and electronics that double as art.</p>
       <p>Most projects start with something that inspires me and end with a video. If a project touches you, sparks an idea or leaves you with a question, feel free to leave a comment below it – I love to hear from you.</p>
       <Image src={portrait} alt={`Portrait of ${AUTHOR}`} widths={[300, 600]} sizes="300px" class="portrait" />
+      <p>Everything here is free to read and rebuild. If you'd like to support my projects, you can <a href={LINKS.kofi} target="_blank" rel="noopener">buy me a coffee on Ko-fi</a> – thank you!</p>
       <p><a href={url('/#projects')}>Browse all {projects.length} projects →</a></p>
       <p class="muted small">All projects on this site are my private hobby projects. The hardware, software, code and instructions shown here are not professional products – they are not tested or certified to any standard and may contain mistakes. If you rebuild or use anything, you do so at your own risk, especially when working with mains voltage, batteries or other potentially dangerous parts. All content is published without any warranty.</p>
     </div>

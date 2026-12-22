@@ -16,6 +16,7 @@ export const CATEGORIES = [
 export const LINKS = {
   youtube: '',
   github: '',
+  kofi: 'https://ko-fi.com/zuerichtechnology',
 };
 
 // Comments without login: form → Cloudflare Worker (comments-worker/worker.js) → src/data/comments/<slug>.json.
