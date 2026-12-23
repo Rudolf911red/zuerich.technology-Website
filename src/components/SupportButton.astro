@@ -1,0 +1,92 @@
+---
+// Ko-fi support badge in a retro arcade style, with the Starflake ship and satellite
+// (vectors taken from the game's ShipVectorList and SpriteSat).
+import '@fontsource/lobster/latin-400.css';
+const KOFI = 'https://ko-fi.com/zuerichtechnology';
+
+// Marquee bulbs around the inner stadium shape (x 22..298, y 18..102, radius 42).
+const bulbs: { x: number; y: number }[] = [];
+const L = 216, R = 42, cx1 = 64, cx2 = 256, cy = 60;
+const straight = cx2 - cx1;
+const total = 2 * straight + 2 * Math.PI * R;
+const n = 34;
+for (let i = 0; i < n; i++) {
+  let d = (i / n) * total;
+  if (d < straight) { bulbs.push({ x: cx1 + d, y: cy - R }); continue; }
+  d -= straight;
+  if (d < Math.PI * R) { const a = -Math.PI / 2 + d / R; bulbs.push({ x: cx2 + R * Math.cos(a), y: cy + R * Math.sin(a) }); continue; }
+  d -= Math.PI * R;
+  if (d < straight) { bulbs.push({ x: cx2 - d, y: cy + R }); continue; }
+  d -= straight;
+  const a = Math.PI / 2 + d / R; bulbs.push({ x: cx1 + R * Math.cos(a), y: cy + R * Math.sin(a) });
+}
+---
+<a class="support" href={KOFI} target="_blank" rel="noopener" aria-label="Support this project on Ko-fi">
+  <svg viewBox="0 0 320 120" width="300" height="113" aria-hidden="true">
+    <defs>
+      <linearGradient id="sf-blue" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3FB6F2" />
+        <stop offset="1" stop-color="#1668C7" />
+      </linearGradient>
+      <linearGradient id="sf-gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFE066" />
+        <stop offset="1" stop-color="#F5A623" />
+      </linearGradient>
+    </defs>
+    <!-- badge -->
+    <rect x="4" y="4" width="312" height="112" rx="56" fill="url(#sf-gold)" stroke="#16245E" stroke-width="5" />
+    <rect x="16" y="13" width="288" height="94" rx="47" fill="url(#sf-blue)" stroke="#16245E" stroke-width="3" />
+    <g class="bulbs">
+      {bulbs.map((b, i) => <circle class={i % 2 ? 'b odd' : 'b'} cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r="2.3" />)}
+    </g>
+
+    <!-- ship + satellite -->
+    <g class="craft" transform="translate(66 58) scale(4.2)">
+      <polyline class="flame" points="-0.7,2.3 0,4.8 0.7,2.3" />
+      <polyline class="hull" points="0,-4 -1,-1 -1.5,0 -4,1.5 -1.5,3 -0.5,2 0.5,2 1.5,3 4,1.5 1.5,0 1,-1 0,-4" />
+      <g class="sat">
+        <g transform="scale(0.06)">
+          <polyline points="-30,0 -30,-10 -50,-10 -50,10 -30,10 -30,0 -15,0 -15,-5 -5,-15 0,-15 0,-25 0,-15 5,-15 15,-5 15,0 30,0 30,-10 50,-10 50,10 30,10 30,0" />
+          <polyline points="15,0 15,5 5,15 -5,15 -15,5 -15,0" />
+          <circle class="blink" cx="0" cy="-25" r="5" />
+        </g>
+        <animateMotion dur="5s" repeatCount="indefinite" path="M 0 4.6 A 6.6 3.4 0 1 1 0 -2.2 A 6.6 3.4 0 1 1 0 4.6" />
+      </g>
+    </g>
+
+    <!-- lettering -->
+    <g transform="rotate(-6 200 48)">
+      <text class="script shadow" x="203" y="64" text-anchor="middle">Support</text>
+      <text class="script" x="200" y="60" text-anchor="middle">Support</text>
+    </g>
+    <g class="ribbon">
+      <path d="M124 73 L282 66 L279 93 L121 99 Z" fill="#fff" stroke="#16245E" stroke-width="3.5" stroke-linejoin="round" />
+      <text class="caps" x="201" y="89.5" text-anchor="middle" transform="rotate(-2.6 201 83)">THIS PROJECT</text>
+    </g>
+  </svg>
+</a>
+
+<style>
+  .support { display: inline-block; line-height: 0; border-radius: 60px; transition: transform .2s ease, filter .2s ease; filter: drop-shadow(0 6px 0 #0008); }
+  .support:hover { transform: translateY(-2px) rotate(-1deg); filter: drop-shadow(0 8px 0 #0008) drop-shadow(0 0 18px #3FB6F255); }
+  .support:active { transform: translateY(2px); filter: drop-shadow(0 2px 0 #0008); }
+  svg { display: block; width: 300px; max-width: 100%; height: auto; overflow: visible; }
+
+  .script { font-family: 'Lobster', cursive; font-size: 50px; fill: #E8302A; stroke: #fff; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
+  .script.shadow { fill: #16245E; stroke: #16245E; }
+  .caps { font-family: var(--sans); font-weight: 800; font-size: 17.5px; letter-spacing: 0.06em; fill: #16245E; }
+
+  .b { fill: #FFF6C8; animation: bulb 0.8s steps(1) infinite; }
+  .b.odd { animation-delay: -0.4s; }
+  @keyframes bulb { 0% { fill: #FFF6C8; } 50% { fill: #7FC6EE; } }
+
+  polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .hull { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #FFE066); }
+  .flame { stroke: #FFE066; stroke-width: 2.5; transform-origin: 0 2.3px; animation: flicker .12s steps(2) infinite; }
+  .sat polyline { stroke: #FFE066; stroke-width: 2; }
+  .blink { fill: #E8302A; animation: blinkdot 1s steps(1) infinite; }
+  .support:hover .flame { animation-duration: .06s; stroke: #fff; }
+  @keyframes flicker { 0% { transform: scaleY(1); } 50% { transform: scaleY(.55); } 100% { transform: scaleY(1.15); } }
+  @keyframes blinkdot { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .b, .flame, .blink { animation: none; } }
+</style>

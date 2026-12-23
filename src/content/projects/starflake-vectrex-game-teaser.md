@@ -4,6 +4,7 @@ date: "2026-11-27"
 category: "Retro Gaming"
 summary: "Sneak preview: my own game for the Vectrex is taking shape. Its name is Starflake."
 cover: "../../assets/projects/starflake-vectrex-game-teaser/cover.jpg"
+support: true
 ---
 
 [/videos/starflake-teaser.mp4](/videos/starflake-teaser.mp4)

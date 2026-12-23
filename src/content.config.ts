@@ -13,6 +13,7 @@ const projects = defineCollection({
     cover: image().optional(),
     draft: z.boolean().default(false),
     originalUrl: z.string().optional(),
+    support: z.boolean().default(false),
     comments: z.array(z.object({ author: z.string(), date: z.string(), text: z.string() })).default([]),
   }),
 });

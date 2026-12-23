@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import Comments from '../../components/Comments.astro';
+import SupportButton from '../../components/SupportButton.astro';
 import { getProjects } from '../../lib/projects';
 import { url } from '../../consts';
 
@@ -17,14 +18,17 @@ export async function getStaticPaths() {
 
 const { project, newer, older } = Astro.props;
 const { Content } = await render(project);
-const { title, date, category, summary, cover, comments } = project.data;
+const { title, date, category, summary, cover, comments, support } = project.data;
 const ogImage = cover ? (await getImage({ src: cover, width: 1200 })).src : undefined;
 const dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <Base title={title} description={summary || undefined} image={ogImage}>
   <article class="wrap article">
     <header class="article-head">
-      <a class="back mono" href={url('/#projects')}>← All projects</a>
+      <div class="top-row">
+        <a class="back mono" href={url('/#projects')}>← All projects</a>
+        {support && <SupportButton />}
+      </div>
       <p class="meta mono"><a href={url(`/#${encodeURIComponent(category)}`)}>{category}</a><span aria-hidden="true">·</span><time datetime={date.toISOString()}>{dateLabel}</time></p>
       <h1>{title}</h1>
     </header>
@@ -151,6 +155,8 @@ const dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'lon
   .back { display: inline-block; font-size: 14px; color: var(--muted); margin-bottom: 32px; }
   .back:hover { color: var(--text); }
   .meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+  .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 32px; }
+  .top-row .back { margin-bottom: 0; }
   .article-head h1 { margin: 0 0 40px; font-size: clamp(32px, 5.4vw, 58px); line-height: 1.05; letter-spacing: -0.025em; }
   .more { padding-top: 96px; }
   .more h2 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 24px; }
