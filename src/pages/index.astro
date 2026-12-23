@@ -13,8 +13,8 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: '
 <Base nav="projects">
   <section class="wrap teaser" aria-label="Teaser video">
     <div class="teaser-frame">
-      <video id="teaser" src={url('/videos/zuerich-technology-teaser.mp4')} poster={url('/videos/zuerich-technology-teaser.jpg')} width="1280" height="720" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-label="Animated teaser: a drop of solder lights up a circuit board, nixie tubes count from 2012 to 2026, the Starflake ship flies through vector alps and turns into the zuerich.technology logo."></video>
-      <button type="button" id="teaser-sound" class="mono" aria-pressed="false">Sound on</button>
+      <video id="teaser" src={url('/videos/zuerich-technology-intro.mp4')} poster={url('/videos/zuerich-technology-teaser.jpg')} width="1280" height="720" autoplay muted playsinline disablepictureinpicture preload="auto" aria-label="Animated teaser: a drop of solder lights up a circuit board, nixie tubes count from 2012 to 2026, the Starflake ship flies through vector alps and turns into the zuerich.technology logo."></video>
+      <button type="button" id="teaser-sound" class="mono">▶ Play with sound</button>
     </div>
   </section>
   <section class="wrap hero">
@@ -54,17 +54,15 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: '
 </Base>
 
 <script>
-  // Teaser: starts muted (browsers require it), a tap on the video or the button toggles the sound.
+  // Teaser: plays once, muted (browsers require it), and stops on the logo. A click plays it again with sound.
   const teaser = document.getElementById('teaser') as HTMLVideoElement;
   const sound = document.getElementById('teaser-sound')!;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { teaser.autoplay = false; teaser.pause(); teaser.load(); }
-  const toggleSound = () => {
-    if (teaser.muted) { teaser.muted = false; teaser.currentTime = 0; teaser.play(); } else teaser.muted = true;
-    sound.textContent = teaser.muted ? 'Sound on' : 'Sound off';
-    sound.setAttribute('aria-pressed', String(!teaser.muted));
-  };
-  sound.addEventListener('click', toggleSound);
-  teaser.addEventListener('click', toggleSound);
+  const label = () => { sound.textContent = !teaser.muted && !teaser.paused && !teaser.ended ? 'Sound off' : '▶ Play with sound'; };
+  const replay = () => { teaser.muted = false; teaser.currentTime = 0; teaser.play(); };
+  sound.addEventListener('click', () => { if (!teaser.muted && !teaser.paused && !teaser.ended) teaser.muted = true; else replay(); });
+  teaser.addEventListener('click', replay);
+  for (const e of ['play', 'pause', 'ended', 'volumechange']) teaser.addEventListener(e, label);
 
   const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
   const cards = [...document.querySelectorAll<HTMLElement>('#grid .card')];
