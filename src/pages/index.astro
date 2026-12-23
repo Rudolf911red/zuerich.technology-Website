@@ -13,7 +13,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: '
 <Base nav="projects">
   <section class="wrap teaser" aria-label="Teaser video">
     <div class="teaser-frame">
-      <video id="teaser" src={url('/videos/zuerich-technology-2027-c.mp4')} poster={url('/videos/zuerich-technology-teaser.jpg')} width="1280" height="720" autoplay muted playsinline disablepictureinpicture preload="auto" aria-label="Animated teaser: a drop of solder lights up a circuit board, nixie tubes count from 2012 to 2027, the Starflake ship flies through vector alps and turns into the zuerich.technology logo."></video>
+      <video id="teaser" src={url('/videos/zuerich-technology-2027-c2.mp4')} poster={url('/videos/zuerich-technology-teaser.jpg')} width="1280" height="720" autoplay muted playsinline disablepictureinpicture preload="auto" aria-label="Animated teaser: a drop of solder lights up a circuit board, nixie tubes count from 2012 to 2027, the Starflake ship flies through vector alps and turns into the zuerich.technology logo."></video>
       <button type="button" id="teaser-sound" class="mono">▶ Play with sound</button>
     </div>
   </section>
@@ -57,12 +57,26 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: '
   // Teaser: plays once, muted (browsers require it), and stops on the logo. A click plays it again with sound.
   const teaser = document.getElementById('teaser') as HTMLVideoElement;
   const sound = document.getElementById('teaser-sound')!;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { teaser.autoplay = false; teaser.pause(); teaser.load(); }
+  let run = !matchMedia('(prefers-reduced-motion: reduce)').matches; // should the film be running?
+  let inView = true, last = -1, stuck = 0;
   const label = () => { sound.textContent = !teaser.muted && !teaser.paused && !teaser.ended ? 'Sound off' : '▶ Play with sound'; };
-  const replay = () => { teaser.muted = false; teaser.currentTime = 0; teaser.play(); };
+  // Back to the still image with the logo, so the film never freezes halfway.
+  const toLogo = () => { run = false; teaser.autoplay = false; teaser.pause(); teaser.load(); label(); };
+  const start = () => { teaser.play().catch((e) => { if (e.name === 'NotAllowedError') toLogo(); }); };
+  const replay = () => { run = true; stuck = 0; last = -1; teaser.muted = false; teaser.currentTime = 0; start(); };
+  if (!run) toLogo();
   sound.addEventListener('click', () => { if (!teaser.muted && !teaser.paused && !teaser.ended) teaser.muted = true; else replay(); });
   teaser.addEventListener('click', replay);
+  teaser.addEventListener('ended', () => { run = false; });
   for (const e of ['play', 'pause', 'ended', 'volumechange']) teaser.addEventListener(e, label);
+  // Phones pause the film when you scroll or switch apps, and slow networks can stall it: carry on, or show the logo after 4 s.
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(teaser);
+  setInterval(() => {
+    if (!run || document.hidden || !inView) { stuck = 0; return; }
+    if (teaser.currentTime !== last) { last = teaser.currentTime; stuck = 0; if (!teaser.paused) return; }
+    if (teaser.paused) start();
+    if (teaser.currentTime > 0 && ++stuck >= 8) toLogo();
+  }, 500);
 
   const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
   const cards = [...document.querySelectorAll<HTMLElement>('#grid .card')];
