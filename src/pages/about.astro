@@ -19,13 +19,13 @@ const projects = await getProjects();
       <p><a href={url('/#projects')}>Browse all {projects.length} projects →</a></p>
       <p class="muted small">All projects on this site are my private hobby projects. The hardware, software, code and instructions shown here are not professional products – they are not tested or certified to any standard and may contain mistakes. If you rebuild or use anything, you do so at your own risk, especially when working with mains voltage, batteries or other potentially dangerous parts. All content is published without any warranty.</p>
     </div>
-    <Image src={neon} alt="Neon sign reading zuerich.technology, with a spaceship, a satellite, a nixie tube, a chip and the Alps glowing beside it" widths={[480, 820, 1640]} sizes="(max-width: 820px) 100vw, 772px" class="neon" />
+    <Image src={neon} alt="Neon sign reading zuerich.technology, with a spaceship, a satellite, a nixie tube, a chip and the Alps glowing beside it" widths={[520, 1040]} sizes="(max-width: 560px) 100vw, 512px" quality={92} class="neon" />
   </section>
 </Base>
 
 <style>
   .about { max-width: 820px; padding-top: 88px; }
-  .about :global(.neon) { display: block; width: 100%; height: auto; margin: 56px 0 0; background: #000; border: 1px solid var(--border); border-radius: 20px; }
+  .about :global(.neon) { display: block; width: min(100%, 512px); height: auto; margin: 40px auto 0; mix-blend-mode: screen; }
   .about :global(.portrait) { display: block; margin: 8px 0 32px; width: min(100%, 300px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 24px; border: 1px solid var(--border-strong); box-shadow: 0 0 48px rgb(255 138 61 / .14); }
   .about h1 { margin: 16px 0 32px; font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; }
   .small { font-size: 15px; }
