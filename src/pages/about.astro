@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import neon from '../assets/site/neon-sign.png';
 import portrait from '../assets/site/ruedi.jpg';
 import { getProjects } from '../lib/projects';
 import { AUTHOR, SINCE, url } from '../consts';
@@ -9,6 +10,7 @@ const projects = await getProjects();
 ---
 <Base title="About" nav="about">
   <section class="wrap about">
+    <Image src={neon} alt="Neon sign reading zuerich.technology, with a spaceship, a satellite, a nixie tube, a chip and the Alps glowing beside it" widths={[480, 820, 1640]} sizes="(max-width: 820px) 100vw, 772px" class="neon" loading="eager" />
     <p class="eyebrow">About</p>
     <h1>Hi, I'm {AUTHOR}.</h1>
     <div class="prose">
@@ -22,7 +24,8 @@ const projects = await getProjects();
 </Base>
 
 <style>
-  .about { max-width: 820px; padding-top: 88px; }
+  .about { max-width: 820px; padding-top: 32px; }
+  .about :global(.neon) { display: block; width: 100%; height: auto; margin: 0 0 48px; background: #000; border: 1px solid var(--border); border-radius: 20px; }
   .about :global(.portrait) { display: block; margin: 8px 0 32px; width: min(100%, 300px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 24px; border: 1px solid var(--border-strong); box-shadow: 0 0 48px rgb(255 138 61 / .14); }
   .about h1 { margin: 16px 0 32px; font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; }
   .small { font-size: 15px; }
