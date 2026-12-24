@@ -1,18 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getProjects } from '../lib/projects';
+import { getFeedEntries } from '../lib/feed';
 import { url } from '../consts';
 
-const projects = (await getProjects()).slice(0, 5);
+const entries = (await getFeedEntries()).slice(0, 6);
 const feedUrl = new URL(url('/feed.xml'), Astro.site).href;
 const enc = encodeURIComponent(feedUrl);
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 ---
-<Base nav="rss" title="Follow via RSS" description="Get new projects from zuerich.technology automatically in your feed reader.">
+<Base nav="rss" title="Follow via RSS" description="Get new projects and updates from zuerich.technology automatically in your feed reader.">
   <section class="wrap rss">
     <p class="eyebrow">RSS feed</p>
     <h1>Never miss a new project.</h1>
-    <p class="lead">Add this address to your feed reader app and every new project shows up there automatically — no account, no newsletter, no tracking.</p>
+    <p class="lead">Add this address to your feed reader app and every new project and update shows up there automatically — no account, no newsletter, no tracking.</p>
 
     <div class="feed">
       <label for="feed-url" class="mono">Feed address</label>
@@ -37,10 +37,10 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 
     <h2>Latest in the feed</h2>
     <ol class="latest">
-      {projects.map((p) => (
+      {entries.map((e) => (
         <li>
-          <a href={url(`/projects/${p.id}/`)}>{p.data.title}</a>
-          <span class="mono muted">{p.data.category} · {fmt(p.data.date)}</span>
+          <a href={url(e.path)}>{e.title}</a>
+          <span class="mono muted">{e.category} · {fmt(e.date)}</span>
         </li>
       ))}
     </ol>

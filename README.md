@@ -28,6 +28,9 @@ Tipps für den Text:
   Text zum Update …
   ```
 
+  So geschriebene Updates erscheinen automatisch als eigener Eintrag im RSS-Feed und unter «Latest in the feed».
+  Fehlt das Datum, warnt der Build mit `[feed]` und der Eintrag bleibt weg.
+
 ### Von Hand (Markdown)
 
 Eine Datei `src/content/projects/mein-neues-projekt.md` anlegen; der Dateiname wird die Adresse
